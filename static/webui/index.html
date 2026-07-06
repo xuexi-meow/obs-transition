@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OBS Transition - 控制面板</title>
+<link rel="stylesheet" href="/webui/style.css">
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar: Presets -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>预设方案</h2>
+      <button id="btn-new-preset" class="btn btn-sm" title="新建预设">+</button>
+    </div>
+    <div class="preset-list" id="preset-list"></div>
+    <div class="sidebar-footer">
+      <label class="upload-btn btn btn-sm">
+        上传图片
+        <input type="file" id="file-upload" accept="image/*" multiple hidden>
+      </label>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <header class="toolbar">
+      <div class="toolbar-left">
+        <span class="logo">OBS Transition</span>
+        <span class="connection-status" id="conn-status">● 未连接</span>
+      </div>
+      <div class="toolbar-right">
+        <label class="step-mode-toggle" id="step-mode-label">
+          <input type="checkbox" id="cfg-stepMode"> 分步模式
+        </label>
+        <button id="btn-preview" class="btn">预览</button>
+        <button id="btn-play-entrance" class="btn btn-primary">▶ 入场</button>
+        <button id="btn-play-exit" class="btn btn-primary" style="display:none">▶ 出场</button>
+        <button id="btn-play" class="btn btn-primary">▶ 播放</button>
+        <button id="btn-stop" class="btn btn-danger">■ 停止</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Animation Type -->
+      <section class="section">
+        <h3>动画类型</h3>
+        <div class="anim-types" id="anim-types">
+          <label class="anim-type-option"><input type="radio" name="anim-type" value="fade" checked> 淡入淡出</label>
+          <label class="anim-type-option"><input type="radio" name="anim-type" value="split"> 分割</label>
+          <label class="anim-type-option"><input type="radio" name="anim-type" value="blinds"> 百叶窗</label>
+          <label class="anim-type-option"><input type="radio" name="anim-type" value="tile-fill"> 拼贴填充</label>
+          <label class="anim-type-option"><input type="radio" name="anim-type" value="slide"> 滑动</label>
+        </div>
+      </section>
+
+      <!-- Basic Settings -->
+      <section class="section">
+        <h3>基本设置</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>预设名称</label>
+            <input type="text" id="cfg-name" placeholder="我的预设">
+          </div>
+          <div class="form-field">
+            <label>持续时间（毫秒）</label>
+            <input type="number" id="cfg-duration" value="1500" min="100" max="30000" step="100">
+          </div>
+          <div class="form-field">
+            <label>缓动函数</label>
+            <select id="cfg-easing"></select>
+          </div>
+          <div class="form-field">
+            <label>背景颜色</label>
+            <input type="text" id="cfg-bgcolor" value="transparent" placeholder="透明或 #000000">
+          </div>
+        </div>
+      </section>
+
+      <!-- Image Settings (varies by type) -->
+      <section class="section" id="section-images">
+        <h3>图片</h3>
+        <div class="form-grid" id="image-fields"></div>
+      </section>
+
+      <!-- Type-specific settings -->
+      <section class="section" id="section-type-options">
+        <h3>类型选项</h3>
+        <div class="form-grid" id="type-option-fields"></div>
+      </section>
+
+      <!-- Transform Settings -->
+      <section class="section">
+        <h3>变换</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>偏移 X（像素）</label>
+            <input type="number" id="cfg-offsetX" value="0" step="1">
+          </div>
+          <div class="form-field">
+            <label>偏移 Y（像素）</label>
+            <input type="number" id="cfg-offsetY" value="0" step="1">
+          </div>
+          <div class="form-field">
+            <label>缩放</label>
+            <input type="number" id="cfg-scale" value="1.0" min="0.1" max="5.0" step="0.05">
+          </div>
+          <div class="form-field">
+            <label>旋转（度）</label>
+            <input type="number" id="cfg-rotation" value="0" min="-360" max="360" step="1">
+          </div>
+        </div>
+      </section>
+
+      <!-- Fade-specific: hold duration -->
+      <section class="section" id="section-fade-extra" style="display:none">
+        <h3>淡入淡出选项</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>保持时间（毫秒）</label>
+            <input type="number" id="cfg-holdDuration" value="1000" min="0" max="30000" step="100">
+          </div>
+        </div>
+      </section>
+
+      <!-- Split-specific -->
+      <section class="section" id="section-split-extra" style="display:none">
+        <h3>分割选项</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>方向</label>
+            <select id="cfg-direction"><option value="horizontal">水平</option><option value="vertical">垂直</option></select>
+          </div>
+          <div class="form-field">
+            <label>模式</label>
+            <select id="cfg-mode"><option value="open">展开</option><option value="close">闭合</option></select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Blinds-specific -->
+      <section class="section" id="section-blinds-extra" style="display:none">
+        <h3>百叶窗选项</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>方向</label>
+            <select id="cfg-direction-blinds"><option value="horizontal">水平</option><option value="vertical">垂直</option></select>
+          </div>
+          <div class="form-field">
+            <label>模式</label>
+            <select id="cfg-mode-blinds"><option value="reveal">显示</option><option value="hide">隐藏</option></select>
+          </div>
+          <div class="form-field">
+            <label>条纹数量</label>
+            <input type="number" id="cfg-stripCount" value="8" min="2" max="40" step="1">
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide-specific -->
+      <section class="section" id="section-slide-extra" style="display:none">
+        <h3>滑动选项</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>方向</label>
+            <select id="cfg-direction-slide"><option value="left">左</option><option value="right">右</option><option value="up">上</option><option value="down">下</option></select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tile Fill-specific -->
+      <section class="section" id="section-tile-extra" style="display:none">
+        <h3>拼贴填充选项</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>拼块大小（像素）</label>
+            <input type="number" id="cfg-tileSize" value="60" min="20" max="200" step="5">
+          </div>
+          <div class="form-field">
+            <label>间距（像素）</label>
+            <input type="number" id="cfg-gap" value="8" min="0" max="50" step="1">
+          </div>
+          <div class="form-field">
+            <label>填充模式</label>
+            <select id="cfg-fillPattern"><option value="rows">逐行</option><option value="spiral">螺旋</option><option value="random">随机</option></select>
+          </div>
+          <div class="form-field">
+            <label>缩放进入</label>
+            <input type="checkbox" id="cfg-scaleIn" checked>
+          </div>
+          <div class="form-field">
+            <label>淡入</label>
+            <input type="checkbox" id="cfg-fadeIn" checked>
+          </div>
+        </div>
+      </section>
+
+      <!-- Overlays -->
+      <section class="section">
+        <h3>叠加层（贴纸和文字）</h3>
+        <div id="overlay-list"></div>
+        <div class="overlay-add-bar">
+          <button id="btn-add-sticker" class="btn btn-sm">+ 添加贴纸</button>
+          <button id="btn-add-text" class="btn btn-sm">+ 添加文字</button>
+        </div>
+      </section>
+
+      <!-- Save / Load -->
+      <section class="section">
+        <button id="btn-save-preset" class="btn btn-primary">💾 保存预设</button>
+        <button id="btn-delete-preset" class="btn btn-danger" style="margin-left:8px">🗑 删除预设</button>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Image selector modal -->
+<div class="modal" id="modal-image-picker" style="display:none">
+  <div class="modal-overlay"></div>
+  <div class="modal-content">
+    <h3>选择图片</h3>
+    <div class="image-grid" id="image-picker-grid"></div>
+    <div class="modal-actions">
+      <button class="btn" id="btn-image-picker-close">取消</button>
+    </div>
+  </div>
+</div>
+
+<script src="/webui/app.js"></script>
+</body>
+</html>
